@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador Técnico Pro - CCTV, Cercos Eléctricos e Instalaciones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slatepro: {
+              850: '#172033',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos de impresión profesionales para Carta / A4 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 12pt;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: letter;
+        margin: 14mm;
+      }
+    }
+
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast / Notificación flotante (reemplazo moderno de alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Modal de Confirmación Personalizado (reemplazo de confirm) -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirmar acción</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button id="confirmOkBtn" class="px-4 py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm hover:bg-amber-700 transition shadow-sm">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+        <!-- Logo y Título -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md shrink-0">
+              <i class="fa-solid fa-helmet-safety text-white text-lg"></i>
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
+                <span>TecniCotiza <span class="text-amber-400">BO</span></span>
+                <span class="text-[11px] font-semibold bg-slate-800 text-amber-300 border border-slate-700 px-2 py-0.5 rounded-full">Bs.</span>
+              </h1>
+              <p class="text-xs text-slate-400">Presupuestos de CCTV, Cercos Eléctricos e Instalaciones</p>
+            </div>
+          </div>
+
+          <!-- Botón rápido limpiar presupuesto en móvil -->
+          <button onclick="askResetBudget()" title="Nuevo presupuesto limpio" class="md:hidden p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium">
+            <i class="fa-solid fa-file-circle-plus"></i> Nuevo
+          </button>
+        </div>
+
+        <!-- Pestañas Principales de Navegación -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <button onclick="switchMainTab('builder')" id="tab-builder" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-amber-500 text-slate-950 shadow-sm">
+            <i class="fa-solid fa-calculator"></i>
+            <span>Presupuesto</span>
+          </button>
+          <button onclick="switchMainTab('catalog')" id="tab-catalog" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Catálogo y Precios</span>
+          </button>
+          <button onclick="switchMainTab('quote')" id="tab-quote" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Cotización / PDF</span>
+            <span id="badgeItemCount" class="ml-0.5 px-1.5 py-0.2 bg-emerald-500 text-slate-950 text-[11px] font-bold rounded-full">0</span>
+          </button>
+          <button onclick="askResetBudget()" class="hidden md:flex ml-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-300 text-xs font-medium items-center gap-1.5 transition border border-slate-700">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>Limpiar</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- VISTA 1: CONSTRUCTOR DE PRESUPUESTO                                 -->
+    <!-- =================================================================== -->
+    <section id="view-builder" class="space-y-6 no-print">
+      
+      <!-- Selector de Módulo Especializado -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">1. Selecciona el Módulo de Trabajo</h2>
+            <p class="text-xs text-slate-500">Filtra materiales por especialidad o combina varios sistemas en un mismo presupuesto.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" id="multiModuleCheck" checked onchange="renderCatalogDropdown()" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4" />
+            <span>Permitir combinar módulos en la lista</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="selectModule('cctv')" id="mod-btn-cctv" class="module-card p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left flex items-center gap-3.5 transition shadow-sm">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+              <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">Cámaras de Seguridad</div>
+              <div class="text-xs text-slate-600">CCTV, DVR/NVR, cableado y fuentes</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectModule('cerco')" id="mod-btn-cerco" class="module-card p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left flex items-center gap-3.5 transition">
+            <div class="w-11 h-11 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">Cercos Eléctricos</div>
+              <div class="text-xs text-slate-600">Energizadores, postes, aisladores y tierra</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectModule('electricidad')" id="mod-btn-electricidad" class="module-card p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left flex items-center gap-3.5 transition">
+            <div class="w-11 h-11 rounded-xl bg-slate-800 text-sky-400 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-plug-circle-bolt"></i>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">Electricidad Domiciliaria</div>
+              <div class="text-xs text-slate-600">Tableros, térmicos, cables y luminarias</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Layout Principal de 2 Columnas en Escritorio -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- COLUMNA IZQUIERDA (7 cols): Selección de Materiales y Tabla -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Panel Agregar Material desde Catálogo -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs flex items-center justify-center font-bold">2</span>
+                <span>Agregar Materiales e Insumos</span>
+              </h3>
+              <button type="button" onclick="toggleCustomItemForm()" class="text-xs font-semibold text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>Ítem libre / fuera de catálogo</span>
+              </button>
+            </div>
+
+            <!-- Selector Desplegable + Cantidad + Precio Editable -->
+            <div class="space-y-4">
+              <div>
+                <label for="materialSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Seleccionar material del módulo (<span id="currentModuleLabel" class="text-amber-600 font-bold">Cámaras de Seguridad</span>):
+                </label>
+                <div class="relative">
+                  <select id="materialSelect" onchange="onMaterialSelectChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20 outline-none transition">
+                    <!-- Opciones dinámicas -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end">
+                <div class="col-span-1 sm:col-span-3">
+                  <label for="inputQty" class="block text-xs font-semibold text-slate-700 mb-1">Cantidad</label>
+                  <input type="number" id="inputQty" value="1" min="0.1" step="any" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none" />
+                </div>
+
+                <div class="col-span-1 sm:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Unidad</label>
+                  <input type="text" id="inputUnit" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 font-medium cursor-not-allowed" value="pza" />
+                </div>
+
+                <div class="col-span-2 sm:col-span-3">
+                  <label for="inputPrice" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Precio Unit. (Bs)
+                  </label>
+                  <input type="number" id="inputPrice" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-emerald-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none" />
+                </div>
+
+                <div class="col-span-2 sm:col-span-3">
+                  <button type="button" onclick="addSelectedMaterial()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus text-amber-400"></i>
+                    <span>Añadir</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Opción para actualizar el precio base en el catálogo si el usuario lo modificó -->
+              <div class="flex items-center justify-between pt-1">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                  <input type="checkbox" id="updateCatalogPriceCheck" class="rounded text-amber-600 focus:ring-amber-500 w-3.5 h-3.5" />
+                  <span>Actualizar también este precio en mi catálogo guardado</span>
+                </label>
+                <span class="text-[11px] text-slate-400">Subtotal: <strong id="previewAddSubtotal" class="text-slate-700">Bs 0.00</strong></span>
+              </div>
+            </div>
+
+            <!-- Formulario Desplegable para Ítem Rápido / Personalizado -->
+            <div id="customItemBox" class="hidden mt-5 pt-5 border-t border-dashed border-slate-300 bg-amber-50/40 -mx-4 sm:-mx-6 px-4 sm:px-6 pb-2 rounded-b-2xl">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">Añadir Ítem Personalizado Directo</h4>
+                <button type="button" onclick="toggleCustomItemForm()" class="text-slate-400 hover:text-slate-600 text-xs">
+                  <i class="fa-solid fa-xmark"></i> Cerrar
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Descripción del material/insumo</label>
+                  <input type="text" id="customName" placeholder="Ej. Soporte metálico especial" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Unidad</label>
+                  <input type="text" id="customUnit" value="pza" placeholder="pza, m, glb" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Cant.</label>
+                  <input type="number" id="customQty" value="1" min="0.1" step="any" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 outline-none" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Precio Unit. (Bs)</label>
+                  <input type="number" id="customPrice" value="0" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-amber-500 outline-none" />
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input type="checkbox" id="saveCustomToCatalogCheck" class="rounded text-amber-600 focus:ring-amber-500" />
+                  <span>Guardar también en el catálogo del módulo actual</span>
+                </label>
+                <button type="button" onclick="addCustomMaterial()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Agregar Ítem al Presupuesto
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista / Tabla de Materiales Seleccionados -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Detalle de Materiales Seleccionados</h3>
+                <p class="text-xs text-slate-500">Puedes editar cantidades o precios unitarios directamente en la lista.</p>
+              </div>
+              <span id="itemsCountLabel" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">0 ítems</span>
+            </div>
+
+            <!-- Estado Vacío -->
+            <div id="emptyBudgetState" class="p-10 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-clipboard-list"></i>
+              </div>
+              <h4 class="text-sm font-bold text-slate-700">Aún no hay materiales en este presupuesto</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+                Selecciona un material de la lista desplegable superior, ajusta su cantidad o precio en Bs y presiona <strong>Añadir</strong>.
+              </p>
+            </div>
+
+            <!-- Tabla Responsiva -->
+            <div id="budgetTableWrapper" class="hidden overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Material / Módulo</th>
+                    <th class="py-3 px-2 text-center w-24">Cant.</th>
+                    <th class="py-3 px-2 text-right w-28">P. Unit (Bs)</th>
+                    <th class="py-3 px-3 text-right w-28">Subtotal</th>
+                    <th class="py-3 px-3 text-center w-12"></th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Filas dinámicas -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pie de tabla de materiales -->
+            <div id="budgetTableFooter" class="hidden bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Costo Base Materiales (sin margen):</span>
+              <span id="rawMaterialsTotalDisplay" class="text-base font-extrabold text-slate-900">Bs 0.00</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA (5 cols): Mano de Obra, Extras, Impuestos y Resumen Financiero -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Panel Configuración de Mano de Obra, Márgenes e Impuestos -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs flex items-center justify-center font-bold">3</span>
+              <span>Mano de Obra, Extras e Impuestos</span>
+            </h3>
+
+            <!-- Método de Mano de Obra -->
+            <div class="space-y-3">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Método de Cálculo de Mano de Obra
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setLaborMethod('percent')" id="labor-btn-percent" class="labor-method-btn py-2 px-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-bold text-center transition">
+                  % Materiales
+                </button>
+                <button type="button" onclick="setLaborMethod('points')" id="labor-btn-points" class="labor-method-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-semibold text-center hover:border-slate-300 transition">
+                  Por Punto / m
+                </button>
+                <button type="button" onclick="setLaborMethod('fixed')" id="labor-btn-fixed" class="labor-method-btn py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs font-semibold text-center hover:border-slate-300 transition">
+                  Monto Fijo
+                </button>
+              </div>
+
+              <!-- Inputs dinámicos según método de mano de obra -->
+              <div id="labor-input-percent" class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="laborPercentVal" class="text-xs font-medium text-slate-700">Porcentaje sobre materiales (%):</label>
+                  <div class="relative w-28">
+                    <input type="number" id="laborPercentVal" value="35" min="0" step="1" oninput="recalculateAll()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-right text-sm font-bold text-slate-900 focus:border-amber-500 outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div id="labor-input-points" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="laborPointsQty" class="text-xs font-medium text-slate-700">Cant. Puntos / Metros lineales:</label>
+                  <input type="number" id="laborPointsQty" value="4" min="0" step="1" oninput="recalculateAll()" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold text-slate-900 focus:border-amber-500 outline-none" />
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <label for="laborPointRate" class="text-xs font-medium text-slate-700">Tarifa por punto/metro (Bs):</label>
+                  <input type="number" id="laborPointRate" value="150" min="0" step="5" oninput="recalculateAll()" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-right text-sm font-bold text-slate-900 focus:border-amber-500 outline-none" />
+                </div>
+              </div>
+
+              <div id="labor-input-fixed" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="laborFixedVal" class="text-xs font-medium text-slate-700">Monto fijo de mano de obra (Bs):</label>
+                  <input type="number" id="laborFixedVal" value="500" min="0" step="10" oninput="recalculateAll()" class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-right text-sm font-bold text-slate-900 focus:border-amber-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Campos Adicionales: Margen, Transporte e Imprevistos -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Márgenes y Costos Adicionales
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="materialMarginPercent" class="block text-xs font-medium text-slate-700 mb-1">
+                    Margen s/ materiales (%)
+                  </label>
+                  <input type="number" id="materialMarginPercent" value="15" min="0" step="1" oninput="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-amber-500 outline-none" />
+                </div>
+
+                <div>
+                  <label for="transportCost" class="block text-xs font-medium text-slate-700 mb-1">
+                    Transporte / Viáticos (Bs)
+                  </label>
+                  <input type="number" id="transportCost" value="50" min="0" step="5" oninput="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-amber-500 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="contingencyVal" class="text-xs font-medium text-slate-700">Imprevistos / Consumibles menores</label>
+                  <select id="contingencyType" onchange="recalculateAll()" class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 outline-none">
+                    <option value="percent">% sobre materiales</option>
+                    <option value="fixed">Monto fijo (Bs)</option>
+                  </select>
+                </div>
+                <input type="number" id="contingencyVal" value="5" min="0" step="1" oninput="recalculateAll()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 focus:border-amber-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Impuestos Opcionales (Bolivia: IVA 13% + IT 3%) -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Facturación / Impuestos (Opcional)</span>
+                  <span class="text-[11px] text-slate-500">IVA 13% + IT 3% (Bolivia)</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="taxToggle" onchange="toggleTaxSettings()" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+              </div>
+
+              <div id="taxSettingsPanel" class="hidden mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="taxRateInput" class="text-xs font-medium text-slate-700">Alícuota total (%):</label>
+                  <input type="number" id="taxRateInput" value="16" min="0" max="50" step="0.5" oninput="recalculateAll()" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-right text-sm font-bold text-slate-900 outline-none" />
+                </div>
+                <div>
+                  <label for="taxModeSelect" class="block text-xs font-medium text-slate-700 mb-1">Modo de aplicación:</label>
+                  <select id="taxModeSelect" onchange="recalculateAll()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+                    <option value="addon">Recargo directo (+16% sobre subtotal)</option>
+                    <option value="grossup">Gross-up / Tasa efectiva (SubTotal / (1 - 0.16))</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TARJETA DE RESUMEN FINANCIERO EN TIEMPO REAL -->
+          <div class="bg-slate-900 text-white rounded-2xl shadow-xl p-5 sm:p-6 border border-slate-800">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">Resumen Económico</h3>
+              <span id="taxStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                Monto Neto (Sin Factura)
+              </span>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between text-slate-300">
+                <span>Materiales (costo base):</span>
+                <span id="sumBaseMaterials" class="font-medium">Bs 0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Margen materiales (<span id="sumMarginPctLabel">15</span>%):</span>
+                <span id="sumMaterialMargin" class="font-medium text-emerald-400">+ Bs 0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Mano de obra técnica:</span>
+                <span id="sumLabor" class="font-medium">Bs 0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Transporte y viáticos:</span>
+                <span id="sumTransport" class="font-medium">Bs 0.00</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Imprevistos / consumibles:</span>
+                <span id="sumContingency" class="font-medium">Bs 0.00</span>
+              </div>
+
+              <div class="border-t border-slate-800 pt-2.5 flex justify-between font-semibold text-slate-200">
+                <span>Subtotal Proyecto:</span>
+                <span id="sumSubtotal">Bs 0.00</span>
+              </div>
+
+              <div id="sumTaxRow" class="hidden flex justify-between text-amber-300 font-medium">
+                <span>Impuestos de Ley (<span id="sumTaxPctLabel">16</span>%):</span>
+                <span id="sumTaxAmount">+ Bs 0.00</span>
+              </div>
+
+              <div class="border-t border-slate-700 pt-3 mt-2 flex items-baseline justify-between">
+                <span class="text-base font-bold text-white">TOTAL COTIZACIÓN:</span>
+                <span id="sumGrandTotal" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">Bs 0.00</span>
+              </div>
+            </div>
+
+            <!-- Botones de Acción Rápida para el Cliente -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="copyWhatsAppSummary()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Copiar WhatsApp</span>
+              </button>
+              <button type="button" onclick="switchMainTab('quote')" class="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Cotización Formal</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 2: CATÁLOGO PREDEFINIDO EDITABLE Y PERSONALIZABLE             -->
+    <!-- =================================================================== -->
+    <section id="view-catalog" class="hidden space-y-6 no-print">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Catálogo de Materiales y Precios Referenciales (Bs)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Actualiza los precios según la cotización semanal de tus proveedores o agrega nuevos ítems. Todo se guarda automáticamente en tu navegador.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportCatalogJSON()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-download"></i> Respaldar JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Importar JSON
+              <input type="file" id="importCatalogInput" accept=".json" onchange="importCatalogJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="askRestoreDefaultCatalog()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate-left"></i> Restaurar Base
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario para Agregar Nuevo Material al Catálogo -->
+        <div class="mt-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus text-amber-600"></i>
+            <span>Agregar Nuevo Material / Insumo al Catálogo</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Módulo</label>
+              <select id="newCatModule" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none focus:border-amber-500">
+                <option value="cctv">Cámaras de Seguridad</option>
+                <option value="cerco">Cercos Eléctricos</option>
+                <option value="electricidad">Electricidad Domiciliaria</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Nombre / Especificación técnica</label>
+              <input type="text" id="newCatName" placeholder="Ej. Cámara IP PoE 4MP Lente 2.8mm" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Unidad</label>
+              <input type="text" id="newCatUnit" value="pza" placeholder="pza, metro, rollo" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Precio (Bs)</label>
+              <input type="number" id="newCatPrice" value="0" min="0" step="0.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-emerald-700 outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-1">
+              <button type="button" onclick="createCatalogItem()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center" title="Guardar en catálogo">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros del Catálogo -->
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="filterCatalogView('all')" id="cat-filter-all" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Todos</button>
+            <button type="button" onclick="filterCatalogView('cctv')" id="cat-filter-cctv" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cámaras (CCTV)</button>
+            <button type="button" onclick="filterCatalogView('cerco')" id="cat-filter-cerco" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cercos Eléctricos</button>
+            <button type="button" onclick="filterCatalogView('electricidad')" id="cat-filter-electricidad" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Electricidad</button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="catalogSearchInput" oninput="renderCatalogTable()" placeholder="Buscar material..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- Tabla Editable del Catálogo -->
+        <div class="mt-4 overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-4">Módulo</th>
+                <th class="py-3 px-4">Descripción del Material</th>
+                <th class="py-3 px-3 text-center w-24">Unidad</th>
+                <th class="py-3 px-4 text-right w-36">Precio Unit. (Bs)</th>
+                <th class="py-3 px-3 text-center w-24">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 3: COTIZACIÓN FORMAL / EXPORTAR PDF / WHATSAPP                -->
+    <!-- =================================================================== -->
+    <section id="view-quote" class="hidden space-y-6">
+      
+      <!-- Barra de Controles de la Cotización (No se imprime) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 no-print space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Generador de Cotización para el Cliente</h2>
+            <p class="text-xs text-slate-500">Completa los datos del proyecto y elige cómo deseas entregar el presupuesto.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="copyWhatsAppSummary()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>Copiar para WhatsApp</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-print text-amber-400"></i>
+              <span>Imprimir / Guardar PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos del Técnico / Empresa y del Cliente -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Datos Emisor -->
+          <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Datos de tu Empresa / Técnico</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nombre / Empresa Técnica</label>
+                <input type="text" id="quoteProviderName" value="Soluciones Técnicas & Seguridad" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Teléfono / Celular</label>
+                <input type="text" id="quoteProviderPhone" value="+591 70000000" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Ciudad / Dirección / NIT (Opcional)</label>
+              <input type="text" id="quoteProviderInfo" value="Cochabamba - Bolivia | Servicios Técnicos Especializados" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Datos Cliente -->
+          <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Datos del Cliente y Proyecto</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nombre del Cliente</label>
+                <input type="text" id="quoteClientName" placeholder="Ej. Sr. Carlos Mendoza" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Validez de oferta (días)</label>
+                <input type="number" id="quoteValidityDays" value="10" min="1" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Título / Ubicación de la Obra</label>
+              <input type="text" id="quoteProjectTitle" placeholder="Ej. Instalación de 4 Cámaras HD y Cerco Eléctrico Perimetral" oninput="syncQuoteDocument()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-amber-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Opciones de Visualización del Documento -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="showUnitPricesCheck" checked onchange="syncQuoteDocument()" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4" />
+              <span>Mostrar precios unitarios de materiales al cliente</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="showLaborBreakdownCheck" checked onchange="syncQuoteDocument()" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4" />
+              <span>Desglosar Mano de Obra / Instalación por separado</span>
+            </label>
+          </div>
+          <div class="w-full sm:w-auto flex-1 max-w-md">
+            <input type="text" id="quoteNotesInput" value="Garantía de 1 año en equipos por defectos de fábrica y 6 meses en mano de obra. Forma de pago: 60% anticipo, 40% a la entrega." oninput="syncQuoteDocument()" placeholder="Notas, garantía o condiciones de pago..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-amber-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- HOJA DE COTIZACIÓN FORMAL (VISTA PREVIA E IMPRESIÓN PDF) -->
+      <div id="printableQuoteSheet" class="print-container bg-white rounded-2xl shadow-lg border border-slate-200 max-w-4xl mx-auto p-6 sm:p-10 text-slate-800">
+        
+        <!-- Encabezado de Cotización -->
+        <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-slate-900 pb-6 gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-widest mb-1">
+              <i class="fa-solid fa-shield-halved"></i> Presupuesto Técnico
+            </div>
+            <h1 id="docProviderName" class="text-xl sm:text-2xl font-extrabold text-slate-900">Soluciones Técnicas & Seguridad</h1>
+            <p id="docProviderInfo" class="text-xs text-slate-600 mt-1">Cochabamba - Bolivia | Servicios Técnicos Especializados</p>
+            <p id="docProviderPhone" class="text-xs font-semibold text-slate-700 mt-0.5">Tel: +591 70000000</p>
+          </div>
+
+          <div class="sm:text-right bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 w-full sm:w-auto">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Cotización N°</div>
+            <div id="docQuoteNumber" class="text-base font-extrabold text-slate-900">COT-2026-001</div>
+            <div class="text-xs text-slate-600 mt-1">Fecha: <strong id="docDate"></strong></div>
+            <div class="text-xs text-slate-600">Validez: <strong id="docValidity">10 días</strong></div>
+          </div>
+        </div>
+
+        <!-- Bloque de Cliente y Proyecto -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Preparado para:</span>
+            <span id="docClientName" class="text-sm font-bold text-slate-900">Cliente General</span>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Proyecto / Referencia:</span>
+            <span id="docProjectTitle" class="text-sm font-bold text-slate-900">Instalación de Sistema Técnico</span>
+          </div>
+        </div>
+
+        <!-- Tabla de Ítems Cotizados -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3 rounded-tl-lg w-10 text-center">#</th>
+                <th class="py-2.5 px-3">Descripción de Equipos, Materiales y Servicios</th>
+                <th class="py-2.5 px-3 text-center w-20">Cant.</th>
+                <th class="py-2.5 px-3 text-center w-20">Unidad</th>
+                <th id="docThUnitPrice" class="py-2.5 px-3 text-right w-28">P. Unit (Bs)</th>
+                <th id="docThSubtotal" class="py-2.5 px-3 text-right rounded-tr-lg w-32">Total (Bs)</th>
+              </tr>
+            </thead>
+            <tbody id="docTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <!-- Filas dinámicas generadas en JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totales de la Cotización -->
+        <div class="mt-6 flex flex-col sm:flex-row justify-between items-start gap-6">
+          <!-- Condiciones y Notas -->
+          <div class="flex-1 text-xs text-slate-600 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200 w-full">
+            <h4 class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Condiciones y Garantía:</h4>
+            <p id="docNotes" class="leading-relaxed">
+              Garantía de 1 año en equipos por defectos de fábrica y 6 meses en mano de obra. Forma de pago: 60% anticipo, 40% a la entrega.
+            </p>
+            <p id="docTaxNote" class="text-[11px] font-semibold text-slate-500 pt-1">
+              * Precios expresados en Bolivianos (Bs). Cotización neta sin factura.
+            </p>
+          </div>
+
+          <!-- Cuadro Numérico Final -->
+          <div class="w-full sm:w-72 space-y-2 text-sm">
+            <div id="docSubtotalRow" class="flex justify-between text-slate-600 px-2">
+              <span>Subtotal:</span>
+              <span id="docSubtotalVal" class="font-semibold">Bs 0.00</span>
+            </div>
+            <div id="docTaxRow" class="hidden flex justify-between text-slate-700 px-2">
+              <span>Impuestos de Ley (<span id="docTaxPct">16</span>%):</span>
+              <span id="docTaxVal" class="font-semibold">Bs 0.00</span>
+            </div>
+            <div class="bg-slate-900 text-white p-3.5 rounded-xl flex justify-between items-center shadow-sm">
+              <span class="font-bold text-xs uppercase tracking-wider">Total General:</span>
+              <span id="docGrandTotalVal" class="text-xl font-extrabold text-amber-400">Bs 0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Firmas -->
+        <div class="mt-14 pt-6 grid grid-cols-2 gap-8 text-center text-xs text-slate-500">
+          <div>
+            <div class="border-t border-slate-400 w-44 mx-auto mb-1.5"></div>
+            <p class="font-semibold text-slate-700">Firma Técnico / Responsable</p>
+          </div>
+          <div>
+            <div class="border-t border-slate-400 w-44 mx-auto mb-1.5"></div>
+            <p class="font-semibold text-slate-700">Aceptación del Cliente</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    TecniCotiza BO — Herramienta de cálculo técnico para CCTV, Cercos Eléctricos e Instalaciones Eléctricas en Bolivia (Bs).
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN (JAVASCRIPT)                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CATÁLOGO INICIAL PREDEFINIDO (PRECIOS REFERENCIALES EN BOLIVIANOS)
+    // -----------------------------------------------------------------------
+    const DEFAULT_CATALOG = [
+      // MÓDULO 1: CÁMARAS DE SEGURIDAD (CCTV)
+      { id: 'cctv-1', module: 'cctv', name: 'Cámara Domo Full HD 1080p Lente 2.8mm IR 20m', unit: 'pza', price: 165 },
+      { id: 'cctv-2', module: 'cctv', name: 'Cámara Bala (Bullet) Exterior Full HD 1080p IP67', unit: 'pza', price: 185 },
+      { id: 'cctv-3', module: 'cctv', name: 'Cámara Bala 4MP (2K) ColorVu / Audio Integrado', unit: 'pza', price: 290 },
+      { id: 'cctv-4', module: 'cctv', name: 'DVR Pentahíbrido 4 Canales 1080p Lite / H.265+', unit: 'pza', price: 380 },
+      { id: 'cctv-5', module: 'cctv', name: 'DVR Pentahíbrido 8 Canales 1080p / 4MP Lite', unit: 'pza', price: 540 },
+      { id: 'cctv-6', module: 'cctv', name: 'DVR Pentahíbrido 16 Canales 1080p / 4MP Lite', unit: 'pza', price: 890 },
+      { id: 'cctv-7', module: 'cctv', name: 'Disco Duro Especial Videovigilancia 1TB (Purple/SkyHawk)', unit: 'pza', price: 420 },
+      { id: 'cctv-8', module: 'cctv', name: 'Disco Duro Especial Videovigilancia 2TB', unit: 'pza', price: 610 },
+      { id: 'cctv-9', module: 'cctv', name: 'Disco Duro Especial Videovigilancia 4TB', unit: 'pza', price: 950 },
+      { id: 'cctv-10', module: 'cctv', name: 'Cable UTP Cat5e 100% Cobre Exterior (por metro)', unit: 'metro', price: 3.5 },
+      { id: 'cctv-11', module: 'cctv', name: 'Cable UTP Cat6 Exterior Doble Chaqueta (por metro)', unit: 'metro', price: 4.8 },
+      { id: 'cctv-12', module: 'cctv', name: 'Video Balun HD Pasivo (Par Transmisor/Receptor)', unit: 'par', price: 18 },
+      { id: 'cctv-13', module: 'cctv', name: 'Conector Plug DC Macho / Hembra con Bornera', unit: 'par', price: 7 },
+      { id: 'cctv-14', module: 'cctv', name: 'Fuente de Poder Individual 12V 2A Regulada', unit: 'pza', price: 35 },
+      { id: 'cctv-15', module: 'cctv', name: 'Fuente Centralizada Metálica 12V 10A (9 Salidas)', unit: 'pza', price: 160 },
+      { id: 'cctv-16', module: 'cctv', name: 'Caja Estanca PVC IP65 10x10x5 cm para Conexiones', unit: 'pza', price: 16 },
+      { id: 'cctv-17', module: 'cctv', name: 'Tubo Conduit PVC 3/4" (Barra 3 metros)', unit: 'barra', price: 14 },
+      { id: 'cctv-18', module: 'cctv', name: 'Kit Grampas, Tarugos y Precintos UV (Bolsa)', unit: 'kit', price: 25 },
+
+      // MÓDULO 2: CERCOS ELÉCTRICOS
+      { id: 'cerco-1', module: 'cerco', name: 'Energizador de Cerco Eléctrico 12.000V c/ Control Remoto', unit: 'pza', price: 580 },
+      { id: 'cerco-2', module: 'cerco', name: 'Energizador Cerco Eléctrico WiFi App Celular 15.000V', unit: 'pza', price: 790 },
+      { id: 'cerco-3', module: 'cerco', name: 'Batería de Respaldo Sellada 12V 4Ah', unit: 'pza', price: 95 },
+      { id: 'cerco-4', module: 'cerco', name: 'Batería de Respaldo Sellada 12V 7Ah', unit: 'pza', price: 135 },
+      { id: 'cerco-5', module: 'cerco', name: 'Sirena Piezoeléctrica 30W 12V + Gabinete Metálico', unit: 'kit', price: 110 },
+      { id: 'cerco-6', module: 'cerco', name: 'Poste Intermedio Fierro Galvanizado/Pintado 1m (4 hilos)', unit: 'pza', price: 32 },
+      { id: 'cerco-7', module: 'cerco', name: 'Poste Templador / Esquinero Reforzado 1m', unit: 'pza', price: 48 },
+      { id: 'cerco-8', module: 'cerco', name: 'Aislador de Paso UV con Tornillo/Remache', unit: 'pza', price: 2.5 },
+      { id: 'cerco-9', module: 'cerco', name: 'Aislador Esquinero / Tensor de Alta Tensión', unit: 'pza', price: 4.5 },
+      { id: 'cerco-10', module: 'cerco', name: 'Alambre de Acero Inoxidable / Galvanizado (por metro)', unit: 'metro', price: 1.2 },
+      { id: 'cerco-11', module: 'cerco', name: 'Cable de Alta Aislación (Bujía) 20kV (por metro)', unit: 'metro', price: 6.5 },
+      { id: 'cerco-12', module: 'cerco', name: 'Letrero de Advertencia "Peligro Alto Voltaje" UV', unit: 'pza', price: 10 },
+      { id: 'cerco-13', module: 'cerco', name: 'Jabalina Puesta a Tierra Cobre 1.5m + Conector Bronce', unit: 'kit', price: 85 },
+      { id: 'cerco-14', module: 'cerco', name: 'Resorte Tensor de Acero Inoxidable', unit: 'pza', price: 8 },
+
+      // MÓDULO 3: INSTALACIONES ELÉCTRICAS DOMICILIARIAS
+      { id: 'elec-1', module: 'electricidad', name: 'Cable Unipolar #14 AWG Cobre (Iluminación - por metro)', unit: 'metro', price: 3.2 },
+      { id: 'elec-2', module: 'electricidad', name: 'Cable Unipolar #12 AWG Cobre (Tomacorrientes - por metro)', unit: 'metro', price: 4.8 },
+      { id: 'elec-3', module: 'electricidad', name: 'Cable Unipolar #10 AWG Cobre (Acometida/Ducha - por metro)', unit: 'metro', price: 7.5 },
+      { id: 'elec-4', module: 'electricidad', name: 'Disyuntor Termomagnético (Térmico) 1x15A o 1x20A', unit: 'pza', price: 32 },
+      { id: 'elec-5', module: 'electricidad', name: 'Disyuntor Termomagnético (Térmico) 1x32A', unit: 'pza', price: 36 },
+      { id: 'elec-6', module: 'electricidad', name: 'Disyuntor Termomagnético Bipolar 2x40A (General)', unit: 'pza', price: 75 },
+      { id: 'elec-7', module: 'electricidad', name: 'Interruptor Diferencial (Salvavidas) 2x40A 30mA', unit: 'pza', price: 185 },
+      { id: 'elec-8', module: 'electricidad', name: 'Tablero de Distribución Empotrable 8 a 12 Polos', unit: 'pza', price: 110 },
+      { id: 'elec-9', module: 'electricidad', name: 'Tomacorriente Doble con Línea a Tierra (Placa completa)', unit: 'pza', price: 28 },
+      { id: 'elec-10', module: 'electricidad', name: 'Interruptor Simple / Doble (Placa completa)', unit: 'pza', price: 24 },
+      { id: 'elec-11', module: 'electricidad', name: 'Interruptor Conmutador (Placa completa)', unit: 'pza', price: 28 },
+      { id: 'elec-12', module: 'electricidad', name: 'Panel LED Empotrable / Sobrepuesto 18W Luz Fría', unit: 'pza', price: 38 },
+      { id: 'elec-13', module: 'electricidad', name: 'Caja Rectangular / Octogonal PVC para Empotrar', unit: 'pza', price: 3.5 },
+      { id: 'elec-14', module: 'electricidad', name: 'Tubo Corrugado Flexible PVC 3/4" (por metro)', unit: 'metro', price: 2.5 },
+      { id: 'elec-15', module: 'electricidad', name: 'Cinta Aislante Profesional 3M Temflex 1700', unit: 'pza', price: 12 }
+    ];
+
+    const MODULE_NAMES = {
+      cctv: 'Cámaras de Seguridad',
+      cerco: 'Cercos Eléctricos',
+      electricidad: 'Electricidad Domiciliaria'
+    };
+
+    const MODULE_BADGES = {
+      cctv: 'bg-amber-100 text-amber-800',
+      cerco: 'bg-purple-100 text-purple-800',
+      electricidad: 'bg-sky-100 text-sky-800'
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. ESTADO GLOBAL DE LA APLICACIÓN
+    // -----------------------------------------------------------------------
+    let catalog = [];
+    let currentModule = 'cctv';
+    let catalogFilter = 'all';
+    let budgetItems = []; // { uid, catalogId, module, name, unit, qty, price }
+    let laborMethod = 'percent'; // 'percent' | 'points' | 'fixed'
+    let financialSummary = {
+      rawMaterials: 0,
+      marginAmount: 0,
+      materialsWithMargin: 0,
+      laborAmount: 0,
+      transportAmount: 0,
+      contingencyAmount: 0,
+      subtotal: 0,
+      taxEnabled: false,
+      taxRate: 16,
+      taxAmount: 0,
+      grandTotal: 0
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. INICIALIZACIÓN Y PERSISTENCIA EN LOCALSTORAGE
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadCatalogFromStorage();
+      loadDraftBudgetFromStorage();
+      
+      // Configurar fecha actual en cotización
+      const today = new Date();
+      document.getElementById('docDate').textContent = today.toLocaleDateString('es-BO', {
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+      document.getElementById('docQuoteNumber').textContent = `COT-${today.getFullYear()}-${String(Math.floor(100 + Math.random() * 900))}`;
+
+      // Escuchar cambios en cantidad/precio para previsualizar subtotal antes de añadir
+      document.getElementById('inputQty').addEventListener('input', updateAddPreviewSubtotal);
+      document.getElementById('inputPrice').addEventListener('input', updateAddPreviewSubtotal);
+
+      selectModule('cctv');
+      renderBudgetTable();
+      renderCatalogTable();
+      recalculateAll();
+    });
+
+    function loadCatalogFromStorage() {
+      try {
+        const saved = localStorage.getItem('tecnicotiza_bo_catalog_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            catalog = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error cargando catálogo:', e);
+      }
+      catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      saveCatalogToStorage();
+    }
+
+    function saveCatalogToStorage() {
+      try {
+        localStorage.setItem('tecnicotiza_bo_catalog_v1', JSON.stringify(catalog));
+      } catch (e) {
+        showToast('No se pudo guardar en el almacenamiento local.', 'error');
+      }
+    }
+
+    function loadDraftBudgetFromStorage() {
+      try {
+        const savedBudget = localStorage.getItem('tecnicotiza_bo_draft_v1');
+        if (savedBudget) {
+          const parsed = JSON.parse(savedBudget);
+          if (Array.isArray(parsed)) {
+            budgetItems = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Error cargando borrador:', e);
+      }
+    }
+
+    function saveDraftBudgetToStorage() {
+      try {
+        localStorage.setItem('tecnicotiza_bo_draft_v1', JSON.stringify(budgetItems));
+      } catch (e) {
+        // Ignorar si excede cuota
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. NAVEGACIÓN ENTRE PESTAÑAS Y MÓDULOS
+    // -----------------------------------------------------------------------
+    function switchMainTab(tabName) {
+      const views = ['builder', 'catalog', 'quote'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const btnEl = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          viewEl.classList.remove('hidden');
+          btnEl.classList.remove('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+          btnEl.classList.add('bg-amber-500', 'text-slate-950', 'shadow-sm');
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-sm');
+          btnEl.classList.add('bg-slate-800', 'text-slate-300', 'hover:bg-slate-700');
+        }
+      });
+
+      if (tabName === 'catalog') {
+        renderCatalogTable();
+      } else if (tabName === 'quote') {
+        syncQuoteDocument();
+      }
+    }
+
+    function selectModule(modKey) {
+      currentModule = modKey;
+      document.getElementById('currentModuleLabel').textContent = MODULE_NAMES[modKey];
+      document.getElementById('newCatModule').value = modKey;
+
+      // Actualizar estilo de tarjetas de módulo
+      ['cctv', 'cerco', 'electricidad'].forEach(key => {
+        const card = document.getElementById(`mod-btn-${key}`);
+        if (key === modKey) {
+          card.classList.remove('border-slate-200', 'bg-white');
+          card.classList.add('border-amber-500', 'bg-amber-50/70', 'shadow-sm');
+        } else {
+          card.classList.remove('border-amber-500', 'bg-amber-50/70', 'shadow-sm');
+          card.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+
+      renderCatalogDropdown();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. SELECTOR DESPLEGABLE Y GESTIÓN DE ÍTEMS EN EL PRESUPUESTO
+    // -----------------------------------------------------------------------
+    function renderCatalogDropdown() {
+      const select = document.getElementById('materialSelect');
+      const items = catalog.filter(item => item.module === currentModule);
+
+      select.innerHTML = '';
+      if (items.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No hay materiales en este módulo';
+        select.appendChild(opt);
+        return;
+      }
+
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = `${item.name} — (Bs ${formatMoney(item.price)} / ${item.unit})`;
+        select.appendChild(opt);
+      });
+
+      onMaterialSelectChange();
+    }
+
+    function onMaterialSelectChange() {
+      const select = document.getElementById('materialSelect');
+      const selectedId = select.value;
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) {
+        document.getElementById('inputUnit').value = item.unit;
+        document.getElementById('inputPrice').value = item.price;
+        document.getElementById('inputQty').value = 1;
+        updateAddPreviewSubtotal();
+      }
+    }
+
+    function updateAddPreviewSubtotal() {
+      const qty = parseFloat(document.getElementById('inputQty').value) || 0;
+      const price = parseFloat(document.getElementById('inputPrice').value) || 0;
+      document.getElementById('previewAddSubtotal').textContent = `Bs ${formatMoney(qty * price)}`;
+    }
+
+    function addSelectedMaterial() {
+      const select = document.getElementById('materialSelect');
+      const selectedId = select.value;
+      const catItem = catalog.find(i => i.id === selectedId);
+
+      if (!catItem) {
+        showToast('Selecciona un material válido.', 'error');
+        return;
+      }
+
+      const qty = parseFloat(document.getElementById('inputQty').value);
+      const price = parseFloat(document.getElementById('inputPrice').value);
+
+      if (isNaN(qty) || qty <= 0) {
+        showToast('Ingresa una cantidad mayor a cero.', 'error');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('Ingresa un precio unitario válido.', 'error');
+        return;
+      }
+
+      // Verificar si se permite combinar módulos
+      const allowMulti = document.getElementById('multiModuleCheck').checked;
+      if (!allowMulti && budgetItems.length > 0 && budgetItems[0].module !== currentModule) {
+        showToast(`Modo módulo único activo. Activa "Permitir combinar módulos" o limpia la lista actual.`, 'warning');
+        return;
+      }
+
+      // Actualizar precio en catálogo si el usuario marcó la casilla
+      if (document.getElementById('updateCatalogPriceCheck').checked) {
+        catItem.price = price;
+        saveCatalogToStorage();
+        renderCatalogDropdown();
+        select.value = catItem.id;
+      }
+
+      // Si ya existe el mismo material con el mismo precio, sumar cantidad
+      const existing = budgetItems.find(b => b.catalogId === catItem.id && b.price === price);
+      if (existing) {
+        existing.qty = +(existing.qty + qty).toFixed(2);
+      } else {
+        budgetItems.push({
+          uid: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          catalogId: catItem.id,
+          module: catItem.module,
+          name: catItem.name,
+          unit: catItem.unit,
+          qty: qty,
+          price: price
+        });
+      }
+
+      saveDraftBudgetToStorage();
+      renderBudgetTable();
+      recalculateAll();
+      showToast(`Añadido: ${catItem.name}`, 'success');
+    }
+
+    function toggleCustomItemForm() {
+      const box = document.getElementById('customItemBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('customName').focus();
+      }
+    }
+
+    function addCustomMaterial() {
+      const name = document.getElementById('customName').value.trim();
+      const unit = document.getElementById('customUnit').value.trim() || 'pza';
+      const qty = parseFloat(document.getElementById('customQty').value);
+      const price = parseFloat(document.getElementById('customPrice').value);
+
+      if (!name) {
+        showToast('Escribe la descripción del material personalizado.', 'error');
+        return;
+      }
+      if (isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+        showToast('Verifica la cantidad y el precio en Bs.', 'error');
+        return;
+      }
+
+      let newCatalogId = null;
+      if (document.getElementById('saveCustomToCatalogCheck').checked) {
+        newCatalogId = 'custom-' + Date.now();
+        catalog.unshift({
+          id: newCatalogId,
+          module: currentModule,
+          name: name,
+          unit: unit,
+          price: price
+        });
+        saveCatalogToStorage();
+        renderCatalogDropdown();
+      }
+
+      budgetItems.push({
+        uid: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        catalogId: newCatalogId,
+        module: currentModule,
+        name: name,
+        unit: unit,
+        qty: qty,
+        price: price
+      });
+
+      // Limpiar inputs
+      document.getElementById('customName').value = '';
+      document.getElementById('customQty').value = '1';
+      document.getElementById('customPrice').value = '0';
+      document.getElementById('customItemBox').classList.add('hidden');
+
+      saveDraftBudgetToStorage();
+      renderBudgetTable();
+      recalculateAll();
+      showToast('Ítem personalizado agregado al presupuesto.', 'success');
+    }
+
+    function updateBudgetItem(uid, field, value) {
+      const item = budgetItems.find(i => i.uid === uid);
+      if (!item) return;
+
+      const num = parseFloat(value);
+      if (isNaN(num) || num < 0) return;
+      if (field === 'qty' && num === 0) return;
+
+      item[field] = num;
+      saveDraftBudgetToStorage();
+      
+      // Actualizar subtotal de esa fila sin perder el foco del input
+      const rowSubEl = document.getElementById(`row-sub-${uid}`);
+      if (rowSubEl) {
+        rowSubEl.textContent = `Bs ${formatMoney(item.qty * item.price)}`;
+      }
+      recalculateAll();
+    }
+
+    function removeBudgetItem(uid) {
+      budgetItems = budgetItems.filter(i => i.uid !== uid);
+      saveDraftBudgetToStorage();
+      renderBudgetTable();
+      recalculateAll();
+    }
+
+    function renderBudgetTable() {
+      const emptyState = document.getElementById('emptyBudgetState');
+      const tableWrapper = document.getElementById('budgetTableWrapper');
+      const tableFooter = document.getElementById('budgetTableFooter');
+      const tbody = document.getElementById('budgetTableBody');
+      const countLabel = document.getElementById('itemsCountLabel');
+      const badgeCount = document.getElementById('badgeItemCount');
+
+      countLabel.textContent = `${budgetItems.length} ${budgetItems.length === 1 ? 'ítem' : 'ítems'}`;
+      badgeCount.textContent = budgetItems.length;
+
+      if (budgetItems.length === 0) {
+        emptyState.classList.remove('hidden');
+        tableWrapper.classList.add('hidden');
+        tableFooter.classList.add('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableWrapper.classList.remove('hidden');
+      tableFooter.classList.remove('hidden');
+
+      tbody.innerHTML = budgetItems.map(item => {
+        const sub = item.qty * item.price;
+        const badgeClass = MODULE_BADGES[item.module] || 'bg-slate-100 text-slate-700';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900 text-xs sm:text-sm leading-snug">${escapeHtml(item.name)}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${MODULE_NAMES[item.module]}</span>
+                <span class="text-[11px] text-slate-400">Unidad: ${escapeHtml(item.unit)}</span>
+              </div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <input type="number" value="${item.qty}" min="0.1" step="any"
+                onchange="updateBudgetItem('${item.uid}', 'qty', this.value)"
+                oninput="updateBudgetItem('${item.uid}', 'qty', this.value)"
+                class="w-16 sm:w-20 text-center rounded-lg border border-slate-300 py-1 px-1.5 text-xs sm:text-sm font-bold text-slate-900 focus:border-amber-500 outline-none" />
+            </td>
+            <td class="py-3 px-2 text-right">
+              <input type="number" value="${item.price}" min="0" step="0.5"
+                onchange="updateBudgetItem('${item.uid}', 'price', this.value)"
+                oninput="updateBudgetItem('${item.uid}', 'price', this.value)"
+                class="w-20 sm:w-24 text-right rounded-lg border border-slate-300 py-1 px-2 text-xs sm:text-sm font-semibold text-emerald-700 focus:border-amber-500 outline-none" />
+            </td>
+            <td id="row-sub-${item.uid}" class="py-3 px-3 text-right font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">
+              Bs ${formatMoney(sub)}
+            </td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="removeBudgetItem('${item.uid}')" title="Quitar ítem" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CÁLCULOS FINANCIEROS (MANO DE OBRA, EXTRAS E IMPUESTOS)
+    // -----------------------------------------------------------------------
+    function setLaborMethod(method) {
+      laborMethod = method;
+      ['percent', 'points', 'fixed'].forEach(m => {
+        const btn = document.getElementById(`labor-btn-${m}`);
+        const panel = document.getElementById(`labor-input-${m}`);
+        if (m === method) {
+          btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-600', 'font-semibold');
+          btn.classList.add('border-amber-500', 'bg-amber-50', 'text-amber-900', 'font-bold');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-amber-500', 'bg-amber-50', 'text-amber-900', 'font-bold');
+          btn.classList.add('border-slate-200', 'bg-white', 'text-slate-600', 'font-semibold');
+          panel.classList.add('hidden');
+        }
+      });
+      recalculateAll();
+    }
+
+    function toggleTaxSettings() {
+      const enabled = document.getElementById('taxToggle').checked;
+      const panel = document.getElementById('taxSettingsPanel');
+      if (enabled) {
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+      recalculateAll();
+    }
+
+    function recalculateAll() {
+      // 1. Materiales base
+      const rawMaterials = budgetItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+      document.getElementById('rawMaterialsTotalDisplay').textContent = `Bs ${formatMoney(rawMaterials)}`;
+
+      // 2. Margen sobre materiales
+      const marginPct = Math.max(0, parseFloat(document.getElementById('materialMarginPercent').value) || 0);
+      const marginAmount = rawMaterials * (marginPct / 100);
+      const materialsWithMargin = rawMaterials + marginAmount;
+
+      // 3. Mano de obra
+      let laborAmount = 0;
+      if (laborMethod === 'percent') {
+        const laborPct = Math.max(0, parseFloat(document.getElementById('laborPercentVal').value) || 0);
+        laborAmount = materialsWithMargin * (laborPct / 100);
+      } else if (laborMethod === 'points') {
+        const pts = Math.max(0, parseFloat(document.getElementById('laborPointsQty').value) || 0);
+        const rate = Math.max(0, parseFloat(document.getElementById('laborPointRate').value) || 0);
+        laborAmount = pts * rate;
+      } else if (laborMethod === 'fixed') {
+        laborAmount = Math.max(0, parseFloat(document.getElementById('laborFixedVal').value) || 0);
+      }
+
+      // 4. Transporte y viáticos
+      const transportAmount = Math.max(0, parseFloat(document.getElementById('transportCost').value) || 0);
+
+      // 5. Imprevistos / consumibles
+      const contingencyType = document.getElementById('contingencyType').value;
+      const contingencyVal = Math.max(0, parseFloat(document.getElementById('contingencyVal').value) || 0);
+      let contingencyAmount = 0;
+      if (contingencyType === 'percent') {
+        contingencyAmount = rawMaterials * (contingencyVal / 100);
+      } else {
+        contingencyAmount = contingencyVal;
+      }
+
+      // 6. Subtotal
+      const subtotal = materialsWithMargin + laborAmount + transportAmount + contingencyAmount;
+
+      // 7. Impuestos opcionales
+      const taxEnabled = document.getElementById('taxToggle').checked;
+      const taxRate = Math.max(0, parseFloat(document.getElementById('taxRateInput').value) || 0);
+      const taxMode = document.getElementById('taxModeSelect').value;
+      let taxAmount = 0;
+
+      if (taxEnabled && subtotal > 0 && taxRate > 0) {
+        if (taxMode === 'addon') {
+          taxAmount = subtotal * (taxRate / 100);
+        } else {
+          // Gross-up: precio con factura = subtotal / (1 - tasa)
+          const factor = 1 - (taxRate / 100);
+          if (factor > 0.05) {
+            taxAmount = (subtotal / factor) - subtotal;
+          }
+        }
+      }
+
+      const grandTotal = subtotal + taxAmount;
+
+      financialSummary = {
+        rawMaterials,
+        marginAmount,
+        materialsWithMargin,
+        laborAmount,
+        transportAmount,
+        contingencyAmount,
+        subtotal,
+        taxEnabled,
+        taxRate,
+        taxAmount,
+        grandTotal
+      };
+
+      // Actualizar UI del resumen financiero
+      document.getElementById('sumBaseMaterials').textContent = `Bs ${formatMoney(rawMaterials)}`;
+      document.getElementById('sumMarginPctLabel').textContent = marginPct;
+      document.getElementById('sumMaterialMargin').textContent = `+ Bs ${formatMoney(marginAmount)}`;
+      document.getElementById('sumLabor').textContent = `Bs ${formatMoney(laborAmount)}`;
+      document.getElementById('sumTransport').textContent = `Bs ${formatMoney(transportAmount)}`;
+      document.getElementById('sumContingency').textContent = `Bs ${formatMoney(contingencyAmount)}`;
+      document.getElementById('sumSubtotal').textContent = `Bs ${formatMoney(subtotal)}`;
+
+      const taxRow = document.getElementById('sumTaxRow');
+      const taxBadge = document.getElementById('taxStatusBadge');
+      if (taxEnabled) {
+        taxRow.classList.remove('hidden');
+        document.getElementById('sumTaxPctLabel').textContent = taxRate;
+        document.getElementById('sumTaxAmount').textContent = `+ Bs ${formatMoney(taxAmount)}`;
+        taxBadge.textContent = `Con Factura (${taxRate}%)`;
+        taxBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        taxRow.classList.add('hidden');
+        taxBadge.textContent = 'Monto Neto (Sin Factura)';
+        taxBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+      }
+
+      document.getElementById('sumGrandTotal').textContent = `Bs ${formatMoney(grandTotal)}`;
+
+      // Si la pestaña de cotización está visible, sincronizar también
+      if (!document.getElementById('view-quote').classList.contains('hidden')) {
+        syncQuoteDocument();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. GESTIÓN DEL CATÁLOGO EDITABLE
+    // -----------------------------------------------------------------------
+    function filterCatalogView(mod) {
+      catalogFilter = mod;
+      ['all', 'cctv', 'cerco', 'electricidad'].forEach(key => {
+        const btn = document.getElementById(`cat-filter-${key}`);
+        if (key === mod) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+          btn.classList.add('bg-slate-900', 'text-white', 'font-bold');
+        } else {
+          btn.classList.remove('bg-slate-900', 'text-white', 'font-bold');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
+        }
+      });
+      renderCatalogTable();
+    }
+
+    function renderCatalogTable() {
+      const tbody = document.getElementById('catalogTableBody');
+      const search = document.getElementById('catalogSearchInput').value.toLowerCase().trim();
+
+      const filtered = catalog.filter(item => {
+        const matchMod = catalogFilter === 'all' || item.module === catalogFilter;
+        const matchSearch = !search || item.name.toLowerCase().includes(search) || item.unit.toLowerCase().includes(search);
+        return matchMod && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-xs text-slate-500">
+              No se encontraron materiales que coincidan con el filtro.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-2.5 px-4">
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${MODULE_BADGES[item.module]}">
+              ${MODULE_NAMES[item.module]}
+            </span>
+          </td>
+          <td class="py-2.5 px-4">
+            <input type="text" value="${escapeHtml(item.name)}"
+              onchange="editCatalogField('${item.id}', 'name', this.value)"
+              class="w-full bg-transparent hover:bg-white focus:bg-white rounded-lg border border-transparent focus:border-amber-500 px-2 py-1 text-xs sm:text-sm font-medium text-slate-800 outline-none" />
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="text" value="${escapeHtml(item.unit)}"
+              onchange="editCatalogField('${item.id}', 'unit', this.value)"
+              class="w-16 text-center bg-transparent hover:bg-white focus:bg-white rounded-lg border border-transparent focus:border-amber-500 px-1.5 py-1 text-xs text-slate-600 outline-none" />
+          </td>
+          <td class="py-2.5 px-4 text-right">
+            <div class="inline-flex items-center gap-1">
+              <span class="text-xs text-slate-400 font-semibold">Bs</span>
+              <input type="number" value="${item.price}" min="0" step="0.5"
+                onchange="editCatalogField('${item.id}', 'price', this.value)"
+                class="w-24 text-right rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs sm:text-sm font-bold text-emerald-700 focus:border-amber-500 outline-none" />
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" onclick="deleteCatalogItem('${item.id}')" title="Eliminar del catálogo" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editCatalogField(id, field, value) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
+
+      if (field === 'price') {
+        const num = parseFloat(value);
+        if (isNaN(num) || num < 0) {
+          showToast('Precio inválido.', 'error');
+          renderCatalogTable();
+          return;
+        }
+        item.price = num;
+      } else {
+        if (!value.trim()) return;
+        item[field] = value.trim();
+      }
+
+      saveCatalogToStorage();
+      renderCatalogDropdown();
+      showToast('Catálogo actualizado.', 'success');
+    }
+
+    function createCatalogItem() {
+      const module = document.getElementById('newCatModule').value;
+      const name = document.getElementById('newCatName').value.trim();
+      const unit = document.getElementById('newCatUnit').value.trim() || 'pza';
+      const price = parseFloat(document.getElementById('newCatPrice').value);
+
+      if (!name) {
+        showToast('Ingresa el nombre del material.', 'error');
+        return;
+      }
+      if (isNaN(price) || price < 0) {
+        showToast('Ingresa un precio referencial válido.', 'error');
+        return;
+      }
+
+      catalog.unshift({
+        id: 'cat-' + Date.now(),
+        module,
+        name,
+        unit,
+        price
+      });
+
+      saveCatalogToStorage();
+      document.getElementById('newCatName').value = '';
+      document.getElementById('newCatPrice').value = '0';
+
+      renderCatalogTable();
+      renderCatalogDropdown();
+      showToast('Nuevo material guardado en el catálogo.', 'success');
+    }
+
+    function deleteCatalogItem(id) {
+      openConfirmModal(
+        'Eliminar material del catálogo',
+        '¿Estás seguro de eliminar este ítem de tu catálogo guardado?',
+        () => {
+          catalog = catalog.filter(i => i.id !== id);
+          saveCatalogToStorage();
+          renderCatalogTable();
+          renderCatalogDropdown();
+          showToast('Material eliminado del catálogo.', 'info');
+        }
+      );
+    }
+
+    function askRestoreDefaultCatalog() {
+      openConfirmModal(
+        'Restaurar catálogo de fábrica',
+        'Se restablecerán los materiales y precios base en Bolivianos (Bs). Los ítems personalizados que creaste se perderán. ¿Continuar?',
+        () => {
+          catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+          saveCatalogToStorage();
+          renderCatalogTable();
+          renderCatalogDropdown();
+          showToast('Catálogo restaurado a valores base.', 'success');
+        }
+      );
+    }
+
+    function exportCatalogJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(catalog, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `catalogo_tecnico_bo_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('Respaldo JSON descargado.', 'success');
+    }
+
+    function importCatalogJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported) && imported.length > 0 && imported[0].name) {
+            catalog = imported;
+            saveCatalogToStorage();
+            renderCatalogTable();
+            renderCatalogDropdown();
+            showToast(`Catálogo importado (${catalog.length} ítems).`, 'success');
+          } else {
+            showToast('El archivo JSON no tiene un formato válido.', 'error');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. GENERACIÓN DE COTIZACIÓN FORMAL (PDF / IMPRESIÓN) Y WHATSAPP
+    // -----------------------------------------------------------------------
+    function syncQuoteDocument() {
+      recalculateAll();
+
+      // Datos cabecera
+      document.getElementById('docProviderName').textContent = document.getElementById('quoteProviderName').value || 'Servicios Técnicos';
+      document.getElementById('docProviderInfo').textContent = document.getElementById('quoteProviderInfo').value || '';
+      const phone = document.getElementById('quoteProviderPhone').value;
+      document.getElementById('docProviderPhone').textContent = phone ? `Tel: ${phone}` : '';
+
+      document.getElementById('docClientName').textContent = document.getElementById('quoteClientName').value.trim() || 'Cliente General';
+      document.getElementById('docProjectTitle').textContent = document.getElementById('quoteProjectTitle').value.trim() || 'Instalación y Provisión Técnica';
+      const valDays = document.getElementById('quoteValidityDays').value || '10';
+      document.getElementById('docValidity').textContent = `${valDays} días calendario`;
+      document.getElementById('docNotes').textContent = document.getElementById('quoteNotesInput').value;
+
+      const showUnitPrices = document.getElementById('showUnitPricesCheck').checked;
+      const showLaborSeparate = document.getElementById('showLaborBreakdownCheck').checked;
+
+      // Encabezados de tabla según visibilidad de precios unitarios
+      const thUnit = document.getElementById('docThUnitPrice');
+      const thSub = document.getElementById('docThSubtotal');
+      if (showUnitPrices) {
+        thUnit.classList.remove('hidden');
+        thSub.classList.remove('hidden');
+      } else {
+        thUnit.classList.add('hidden');
+        thSub.classList.add('hidden');
+      }
+
+      const tbody = document.getElementById('docTableBody');
+      const marginPct = Math.max(0, parseFloat(document.getElementById('materialMarginPercent').value) || 0);
+      const marginMultiplier = 1 + (marginPct / 100);
+
+      let rowsHtml = '';
+      let index = 1;
+
+      // Si NO desglosa mano de obra por separado, prorrateamos todos los costos indirectos en los materiales
+      let indirectProrateFactor = 1;
+      if (!showLaborSeparate && financialSummary.materialsWithMargin > 0) {
+        indirectProrateFactor = financialSummary.subtotal / financialSummary.materialsWithMargin;
+      }
+
+      budgetItems.forEach(item => {
+        const clientUnitPrice = item.price * marginMultiplier * indirectProrateFactor;
+        const clientRowTotal = clientUnitPrice * item.qty;
+
+        rowsHtml += `
+          <tr>
+            <td class="py-2.5 px-3 text-center text-slate-500 font-medium">${index++}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(item.name)}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-900">${item.qty}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600">${escapeHtml(item.unit)}</td>
+            ${showUnitPrices ? `
+              <td class="py-2.5 px-3 text-right text-slate-700">${formatMoney(clientUnitPrice)}</td>
+              <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${formatMoney(clientRowTotal)}</td>
+            ` : ''}
+          </tr>
+        `;
+      });
+
+      // Si desglosa mano de obra + transporte + imprevistos como servicio técnico
+      if (showLaborSeparate) {
+        const serviceTotal = financialSummary.laborAmount + financialSummary.transportAmount + financialSummary.contingencyAmount;
+        if (serviceTotal > 0) {
+          rowsHtml += `
+            <tr class="bg-slate-50/70">
+              <td class="py-2.5 px-3 text-center text-slate-500 font-medium">${index++}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900">
+                Servicio Técnico de Instalación, Configuración, Pruebas y Puesta en Marcha
+              </td>
+              <td class="py-2.5 px-3 text-center font-semibold text-slate-900">1</td>
+              <td class="py-2.5 px-3 text-center text-slate-600">servicio</td>
+              ${showUnitPrices ? `
+                <td class="py-2.5 px-3 text-right text-slate-700">${formatMoney(serviceTotal)}</td>
+                <td class="py-2.5 px-3 text-right font-semibold text-slate-900">${formatMoney(serviceTotal)}</td>
+              ` : ''}
+            </tr>
+          `;
+        }
+      }
+
+      if (budgetItems.length === 0 && financialSummary.subtotal === 0) {
+        rowsHtml = `
+          <tr>
+            <td colspan="${showUnitPrices ? 6 : 4}" class="py-8 text-center text-slate-400 text-xs">
+              Agrega materiales o mano de obra en la pestaña "Presupuesto" para visualizar la cotización.
+            </td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = rowsHtml;
+
+      // Totales en hoja
+      document.getElementById('docSubtotalVal').textContent = `Bs ${formatMoney(financialSummary.subtotal)}`;
+      document.getElementById('docGrandTotalVal').textContent = `Bs ${formatMoney(financialSummary.grandTotal)}`;
+
+      const docTaxRow = document.getElementById('docTaxRow');
+      const docTaxNote = document.getElementById('docTaxNote');
+      if (financialSummary.taxEnabled) {
+        docTaxRow.classList.remove('hidden');
+        document.getElementById('docTaxPct').textContent = financialSummary.taxRate;
+        document.getElementById('docTaxVal').textContent = `Bs ${formatMoney(financialSummary.taxAmount)}`;
+        docTaxNote.textContent = `* Precios expresados en Bolivianos (Bs). Incluye impuestos de ley (${financialSummary.taxRate}%).`;
+      } else {
+        docTaxRow.classList.add('hidden');
+        docTaxNote.textContent = '* Precios expresados en Bolivianos (Bs). Monto neto sin factura.';
+      }
+    }
+
+    function copyWhatsAppSummary() {
+      recalculateAll();
+      const client = document.getElementById('quoteClientName').value.trim();
+      const project = document.getElementById('quoteProjectTitle').value.trim() || 'Instalación Técnica';
+      const showUnitPrices = document.getElementById('showUnitPricesCheck').checked;
+      const marginPct = Math.max(0, parseFloat(document.getElementById('materialMarginPercent').value) || 0);
+      const marginMultiplier = 1 + (marginPct / 100);
+
+      let text = `📋 *COTIZACIÓN TÉCNICA*\n`;
+      if (client) text += `👤 *Cliente:* ${client}\n`;
+      text += `🔧 *Proyecto:* ${project}\n`;
+      text += `📅 *Fecha:* ${new Date().toLocaleDateString('es-BO')}\n`;
+      text += `────────────────────\n`;
+      text += `*DETALLE DE MATERIALES Y EQUIPOS:*\n`;
+
+      if (budgetItems.length === 0) {
+        text += `• (Sin materiales detallados)\n`;
+      } else {
+        budgetItems.forEach(item => {
+          const unitClient = item.price * marginMultiplier;
+          const totalClient = unitClient * item.qty;
+          if (showUnitPrices) {
+            text += `▪ ${item.qty} ${item.unit} - ${item.name}: *Bs ${formatMoney(totalClient)}*\n`;
+          } else {
+            text += `▪ ${item.qty} ${item.unit} - ${item.name}\n`;
+          }
+        });
+      }
+
+      const serviceTotal = financialSummary.laborAmount + financialSummary.transportAmount + financialSummary.contingencyAmount;
+      if (serviceTotal > 0) {
+        text += `\n🛠️ *Mano de Obra e Instalación:* Bs ${formatMoney(serviceTotal)}\n`;
+      }
+
+      text += `────────────────────\n`;
+      if (financialSummary.taxEnabled) {
+        text += `Subtotal: Bs ${formatMoney(financialSummary.subtotal)}\n`;
+        text += `Impuestos (${financialSummary.taxRate}%): Bs ${formatMoney(financialSummary.taxAmount)}\n`;
+        text += `💰 *TOTAL CON FACTURA: Bs ${formatMoney(financialSummary.grandTotal)}*\n`;
+      } else {
+        text += `💰 *TOTAL PRESUPUESTO: Bs ${formatMoney(financialSummary.grandTotal)}*\n`;
+        text += `_(Monto neto sin factura)_\n`;
+      }
+
+      const valDays = document.getElementById('quoteValidityDays').value || '10';
+      text += `\n⏳ _Validez de la oferta: ${valDays} días._`;
+
+      // Copiar usando textarea auxiliar (compatible con iframes)
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Resumen copiado! Listo para pegar en WhatsApp.', 'success');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function askResetBudget() {
+      openConfirmModal(
+        'Iniciar nuevo presupuesto',
+        'Se vaciará la lista actual de materiales seleccionados para comenzar un presupuesto desde cero. Tu catálogo de precios permanecerá intacto.',
+        () => {
+          budgetItems = [];
+          saveDraftBudgetToStorage();
+          renderBudgetTable();
+          recalculateAll();
+          showToast('Presupuesto limpiado.', 'info');
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. UTILIDADES UI (FORMATO MONEDA, TOASTS Y MODAL)
+    // -----------------------------------------------------------------------
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+  </script>
+</body>
+</html>
